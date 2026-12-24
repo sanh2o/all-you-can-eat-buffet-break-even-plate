@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { wholesaleEaten, breakEvenKg, houseMarginPct } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('1.2 kg mixed @ $7.50/kg = $9.00 cost', () => assert.equal(wholesaleEaten(1.2, 7.5), 9));
+test('$30 ticket with $9 cost = 70% gross margin', () => assert.equal(houseMarginPct(30, 1.2, 7.5), 70));
+test('pasta break-even > 13 kg (impossible!)', () => assert.ok(breakEvenKg(30, 2.2) > 13));
+test('crab break-even ~1.15 kg (barely possible)', () => assert.ok(breakEvenKg(30, 26) < 1.2));
+test('zero intake leaves 100% margin', () => assert.equal(houseMarginPct(30, 0, 10), 100));
+test('eating exactly break-even gives 0% margin', () => assert.ok(Math.abs(houseMarginPct(30, breakEvenKg(30, 15), 15)) < 1e-9));
+test('eating more lowers house margin', () => assert.ok(houseMarginPct(30, 1.5, 19) < houseMarginPct(30, 0.8, 19)));
+test('higher food cost shrinks break-even mass', () => assert.ok(breakEvenKg(30, 20) < breakEvenKg(30, 10)));
+test('crab strategy pushes margin negative at 1.2 kg', () => assert.ok(houseMarginPct(30, 1.2, 26) < 0));
+test('wholesaleEaten scales linearly with mass', () => assert.equal(wholesaleEaten(2, 10), 2 * wholesaleEaten(1, 10)));
+test('plates sorted ascending by cost_kg', () => { for (let i = 0; i < 4; i++) assert.ok(data.plates[i].cost_kg < data.plates[i + 1].cost_kg); });
+test('dataset has 5 buffet strategies', () => assert.equal(data.plates.length, 5));

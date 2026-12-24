@@ -1,0 +1,6 @@
+strategy,cost_per_kg,cost_1_2kg,breakeven_kg,house_margin_pct
+"Pasta / rice / bread",2.2,2.64,13.64,91.2
+"Standard mixed plates",7.5,9.00,4.00,70.0
+"Chicken / paneer focus",11,13.20,2.73,56.0
+"Pure salmon / steak",19,22.80,1.58,24.0
+"Crab / jumbo shrimp",26,31.20,1.15,-4.0
